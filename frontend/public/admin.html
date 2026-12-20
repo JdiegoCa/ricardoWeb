@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Administración del catálogo RL SPORT FITNESS." />
+  <title>Administración — RL SPORT FITNESS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+  <script src="data.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header class="admin-header">
+    <a class="admin-brand" href="index.html" aria-label="Volver a RL SPORT FITNESS">
+      <span class="brand-crown" aria-hidden="true">♛</span>
+      <span><strong>RL SPORT</strong><small>FITNESS / ADMIN</small></span>
+    </a>
+    <div class="header-actions">
+      <button class="store-link hidden" id="logoutButton" type="button">Cerrar sesión</button>
+      <a class="store-link" href="index.html"><span aria-hidden="true">↗</span> Ver tienda</a>
+    </div>
+  </header>
+
+  <main class="login-main" id="loginScreen">
+    <section class="login-panel" aria-labelledby="loginHeading">
+      <p class="eyebrow">ACCESO PRIVADO</p>
+      <h1 id="loginHeading">Panel administrativo</h1>
+      <p class="login-copy">Ingresa tus credenciales para administrar el catálogo.</p>
+      <form class="login-form" id="loginForm">
+        <label class="field">Usuario
+          <input id="adminUsername" name="username" type="text" autocomplete="username" required />
+        </label>
+        <label class="field">Contraseña
+          <input id="adminPassword" name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button class="button button-primary" type="submit">Ingresar</button>
+        <p class="login-message" id="loginMessage" role="status" aria-live="polite"></p>
+      </form>
+      <a class="login-return" href="index.html">← Volver a la tienda</a>
+    </section>
+  </main>
+
+  <main class="admin-main hidden" id="adminApp">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">INVENTARIO / PRODUCTOS</p>
+        <h1>Administración del catálogo</h1>
+        <p class="heading-copy">Gestiona las prendas, precios, tallas e imágenes de RL SPORT FITNESS.</p>
+      </div>
+      <div class="catalog-total"><strong id="productCount">0</strong><span>productos en catálogo</span></div>
+    </section>
+
+    <div class="admin-layout">
+      <section class="inventory-panel" aria-labelledby="inventoryHeading">
+        <div class="inventory-heading">
+          <div>
+            <p class="eyebrow">CATÁLOGO ACTUAL</p>
+            <h2 id="inventoryHeading">Productos</h2>
+          </div>
+          <button class="button button-primary mobile-add" id="mobileAddButton" type="button">＋ Nuevo</button>
+        </div>
+        <div class="inventory-filters">
+          <label class="search-field">
+            <span class="sr-only">Buscar por nombre</span>
+            <span aria-hidden="true">⌕</span>
+            <input id="productSearch" type="search" placeholder="Buscar producto..." autocomplete="off" />
+          </label>
+          <label class="sr-only" for="categoryFilter">Filtrar por categoría</label>
+          <select id="categoryFilter"><option value="all">Todas las categorías</option></select>
+        </div>
+        <p class="result-count" id="resultCount" aria-live="polite"></p>
+        <div class="product-list" id="productList"></div>
+        <p class="empty-state hidden" id="emptyState">No hay productos que coincidan con la búsqueda.</p>
+      </section>
+
+      <section class="editor-panel" id="productEditor" aria-labelledby="editorHeading">
+        <div class="editor-heading">
+          <p class="eyebrow" id="formEyebrow">NUEVO REGISTRO</p>
+          <h2 id="editorHeading">Agregar producto</h2>
+          <p>Completa la información que se mostrará en la tienda.</p>
+        </div>
+        <form id="productForm">
+          <input id="productId" type="hidden" />
+          <label class="field field-wide">Nombre del producto <span class="required">*</span>
+            <input id="productName" name="name" type="text" maxlength="100" placeholder="Ej. Polo Oversize YLA Naruto" required />
+          </label>
+          <label class="field field-wide">Descripción breve
+            <input id="productSubtitle" name="subtitle" type="text" maxlength="140" placeholder="Tela, diseño o características principales" />
+          </label>
+          <label class="field">Categoría <span class="required">*</span>
+            <select id="productCategory" name="category" required></select>
+          </label>
+          <label class="field">Estado
+            <select id="productStatus" name="status">
+              <option value="destacado">Destacado</option>
+              <option value="nuevo">Nuevo</option>
+              <option value="oferta">Oferta</option>
+              <option value="agotado">Agotado</option>
+            </select>
+          </label>
+          <label class="field">Precio (S/) <span class="required">*</span>
+            <input id="productPrice" name="price" type="number" min="0" step="0.01" placeholder="85.00" required />
+          </label>
+          <label class="field">Precio anterior (S/)
+            <input id="productOriginalPrice" name="originalPrice" type="number" min="0" step="0.01" placeholder="95.00" />
+          </label>
+          <label class="field field-wide">Foto del producto
+            <input id="productImageFile" name="imageFile" type="file" accept="image/jpeg,image/png,image/webp" />
+            <span class="field-hint">JPG, PNG o WebP. Máximo 5 MB.</span>
+          </label>
+          <input id="productImage" name="image" type="hidden" />
+          <img class="image-preview hidden field-wide" id="productImagePreview" alt="Vista previa de la foto" />
+          <label class="field field-wide">Tallas disponibles
+            <input id="productSizes" name="sizes" type="text" placeholder="S, M, L, XL" />
+          </label>
+          <label class="field field-wide">Descripción del producto
+            <textarea id="productDescription" name="description" rows="3" placeholder="Detalles de tela, corte y diseño"></textarea>
+          </label>
+          <label class="field field-wide">Características (una por línea)
+            <textarea id="productFeatures" name="features" rows="3" placeholder="High Cotton 10/1&#10;Calidad A1"></textarea>
+          </label>
+          <label class="field field-wide">Promoción o etiqueta
+            <input id="productPromo" name="promo" type="text" maxlength="50" placeholder="Ej. 2× S/ 100" />
+          </label>
+          <div class="form-actions field-wide">
+            <button class="button button-primary" id="saveProductButton" type="submit">Agregar al catálogo</button>
+            <button class="button button-quiet hidden" id="cancelEditButton" type="button">Cancelar edición</button>
+          </div>
+          <p class="form-message field-wide" id="formMessage" role="status" aria-live="polite"></p>
+        </form>
+        <p class="storage-note"><span aria-hidden="true">●</span> Productos e imágenes guardados en la base de datos.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

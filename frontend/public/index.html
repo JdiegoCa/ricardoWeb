@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RL SPORT FITNESS — Ropa Deportiva &amp; Rendimiento</title>
+  <meta name="description"
+    content="RL SPORT FITNESS. Ropa deportiva de alto rendimiento en oro, plata y negro. Descubre colecciones para hombre, mujer y accesorios de entrenamiento." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <!-- TOP ANNOUNCEMENT BAR (pausable like reference) -->
+  <div class="announcement-bar" role="region" aria-label="Anuncios">
+    <div class="announcement-inner">
+      <button class="announcement-text" id="announcementText" type="button">
+        Envío gratis en pedidos desde <strong>S/ 250</strong> — <span class="underline">Ver catálogo</span>
+      </button>
+      <button class="announcement-toggle" id="announcementToggle" type="button" aria-label="Pausar anuncios"
+        title="Pausar / Reanudar">
+        <svg id="pauseIcon" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+          <rect x="3" y="2" width="3.5" height="12" rx="0.5"></rect>
+          <rect x="9.5" y="2" width="3.5" height="12" rx="0.5"></rect>
+        </svg>
+        <svg id="playIcon" class="hidden" viewBox="0 0 16 16" width="12" height="12" fill="currentColor"
+          aria-hidden="true">
+          <polygon points="3,2 14,8 3,14"></polygon>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- STICKY HEADER -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <!-- Left Nav (Desktop) + Hamburger (Mobile) -->
+      <div class="header-left">
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Abrir menú">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <nav class="primary-nav" aria-label="Categorías principales">
+          <button class="nav-link" data-menu="polos" type="button">Polos</button>
+          <button class="nav-link" data-menu="poleras" type="button">Poleras</button>
+          <button class="nav-link" data-menu="compresores" type="button">Compresores</button>
+          <button class="nav-link" data-menu="pantalones" type="button">Baggys</button>
+          <button class="nav-link" data-menu="explorar" type="button">Explorar</button>
+        </nav>
+      </div>
+
+      <!-- Center Brand Wordmark (matches RL SPORT FITNESS crown logo) -->
+      <a href="#inicio" class="brand-logo" id="brandLogo" aria-label="RL SPORT FITNESS Inicio">
+        <span class="brand-lockup">
+          <svg class="brand-crown" viewBox="0 0 40 22" width="24" height="13" fill="none" aria-hidden="true">
+            <path d="M4 18L2 6L12 12L20 2L28 12L38 6L36 18H4Z" fill="url(#crownGrad)" stroke="#060403"
+              stroke-width="1.2" stroke-linejoin="round"></path>
+            <rect x="4" y="18.5" width="32" height="2.6" rx="1" fill="url(#crownGrad)"></rect>
+            <defs>
+              <linearGradient id="crownGrad" x1="20" y1="2" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F8CB0C"></stop>
+                <stop offset="65%" stop-color="#EEC30E"></stop>
+                <stop offset="100%" stop-color="#C49D00"></stop>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-text-silver">RL SPORT</span>
+          <span class="brand-sub-gold">FITNESS</span>
+        </span>
+      </a>
+
+      <!-- Right Controls: Search, Wishlist, Account, Bag -->
+      <div class="header-right">
+        <div class="search-wrapper" id="searchWrapper">
+          <div class="search-pill">
+            <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+            </svg>
+            <input type="search" id="searchInput" class="search-input" placeholder="Busca un producto o color..."
+              autocomplete="off" aria-label="Buscar productos" />
+          </div>
+          <!-- Live Search Dropdown -->
+          <div class="search-dropdown hidden" id="searchDropdown" role="listbox"></div>
+        </div>
+
+        <button class="icon-btn mobile-search-btn" id="mobileSearchBtn" type="button" aria-label="Buscar">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="wishlistBtn" type="button" aria-label="Favoritos" title="Lista de deseos">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z">
+            </path>
+          </svg>
+          <span class="badge hidden" id="wishlistBadge">0</span>
+        </button>
+
+        <button class="icon-btn" id="accountBtn" type="button" aria-label="Mi cuenta" title="Mi cuenta">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="cartBtn" type="button" aria-label="Bolsa de compras" title="Bolsa de compras">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="badge hidden" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Expandable Search Bar -->
+    <div class="mobile-search-bar hidden" id="mobileSearchBar">
+      <div class="search-pill">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+          stroke-width="2.2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <input type="search" id="mobileSearchInput" class="search-input" placeholder="Busca un producto o color..."
+          autocomplete="off" />
+      </div>
+    </div>
+  </header>
+
+  <!-- SLIDE-OUT LEFT MEGA MENU DRAWER (matches screenshot 4 with blur backdrop) -->
+  <div class="drawer-backdrop hidden" id="menuBackdrop"></div>
+  <aside class="mega-drawer" id="megaDrawer" aria-hidden="true" aria-label="Menú de navegación">
+    <div class="mega-drawer-header">
+      <div class="mega-tabs" role="tablist">
+        <button class="mega-tab" data-menu-tab="polos" role="tab" type="button">Polos</button>
+        <button class="mega-tab" data-menu-tab="poleras" role="tab" type="button">Poleras</button>
+        <button class="mega-tab" data-menu-tab="compresores" role="tab" type="button">Compresores</button>
+        <button class="mega-tab" data-menu-tab="pantalones" role="tab" type="button">Baggys</button>
+        <button class="mega-tab" data-menu-tab="explorar" role="tab" type="button">Explorar</button>
+      </div>
+      <button class="drawer-close" id="menuCloseBtn" type="button" aria-label="Cerrar menú">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="mega-drawer-body" id="megaDrawerBody">
+      <!-- Populated dynamically with category list or subcategory drill-down -->
+    </div>
+
+    <div class="mega-drawer-promos" id="megaDrawerPromos">
+      <!-- Two visual promo tiles at bottom just like reference screenshot 4 -->
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main id="inicio">
+    <!-- HOME VIEW -->
+    <div id="homeView">
+      <!-- 1. SPLIT 50/50 DUAL HERO SECTION -->
+      <section class="hero-split" aria-label="Colecciones destacadas">
+        <article class="hero-panel hero-left" data-open-filter="pantalones">
+          <img src="assets/hero-joggers-men.jpg" alt="Joggers YLA RL SPORT FITNESS Hombre" class="hero-img" />
+          <div class="hero-gradient"></div>
+          <div class="hero-content">
+            <span class="hero-kicker">CATÁLOGO OFICIAL · 79 PRENDAS</span>
+            <h1 class="hero-title">JOGGERS YLA<br /><span class="text-yellow">2× S/ 100</span></h1>
+            <p class="hero-subtitle">French Terry importado unisex con pretina. <strong>1× S/ 55.00</strong> o llévate <strong>2× S/ 100.00</strong>. Tallas S, M y L.</p>
+            <div class="hero-actions">
+              <button class="btn btn-yellow" type="button" data-open-filter="pantalones">Ver Joggers</button>
+              <button class="btn btn-ghost-light" type="button" data-open-filter="all">Todo el Catálogo</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="hero-panel hero-right" data-open-filter="pantalones">
+          <img src="assets/hero-joggers-women.jpg" alt="Joggers YLA RL SPORT FITNESS Mujer" class="hero-img" />
+          <div class="hero-gradient"></div>
+          <div class="hero-content">
+            <span class="hero-kicker">PROMOCIÓN LIMITADA · UNISEX</span>
+            <h2 class="hero-title">INMORTAL &amp; <span class="text-yellow">GOLD'S</span></h2>
+            <p class="hero-subtitle">Diseño YoungLA <strong>Ambitious Club</strong> y <strong>Immortal</strong>. S/ 55.00 c/u · <strong>2× S/ 100.00</strong>.</p>
+            <div class="hero-actions">
+              <button class="btn btn-yellow" type="button" data-open-filter="pantalones">Ver Promo 2×100</button>
+              <button class="btn btn-ghost-light" type="button" data-open-filter="polos">Ver Polos</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- QUICK CATEGORY JUMP BAR -->
+      <nav class="quick-cat-bar" aria-label="Categorías del catálogo">
+        <div class="quick-cat-inner" id="quickCatBar"></div>
+      </nav>
+
+      <!-- 2. SECCIÓN: COMPRESORES -->
+      <section class="product-section" id="sec-compresores" aria-labelledby="compHeading">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title" id="compHeading">COMPRESORES &amp; SUPLEX</h2>
+            <span class="section-count">11 productos</span>
+            <button class="view-all-link" type="button" data-open-filter="compresores">Ver Todo</button>
+          </div>
+          <div class="carousel-controls">
+            <button class="carousel-arrow" type="button" data-carousel-prev="compCarousel" aria-label="Anterior">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button class="carousel-arrow" type="button" data-carousel-next="compCarousel" aria-label="Siguiente">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="product-carousel" id="compCarousel"></div>
+      </section>
+
+      <!-- 3. SECCIÓN: POLOS OVERSIZE & BOXY FIT -->
+      <section class="product-section" id="sec-polos" aria-labelledby="polosHeading">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title" id="polosHeading">POLOS OVERSIZE &amp; BOXY FIT</h2>
+            <span class="section-count">21 productos</span>
+            <button class="view-all-link" type="button" data-open-filter="polos">Ver Todo</button>
+          </div>
+          <div class="carousel-controls">
+            <button class="carousel-arrow" type="button" data-carousel-prev="polosCarousel" aria-label="Anterior">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button class="carousel-arrow" type="button" data-carousel-next="polosCarousel" aria-label="Siguiente">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="product-carousel" id="polosCarousel"></div>
+      </section>
+
+      <!-- 4. SECCIÓN: BAGGYS, JOGGERS & PANTS -->
+      <section class="product-section" id="sec-pantalones" aria-labelledby="pantHeading">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title" id="pantHeading">BAGGYS, JOGGERS &amp; PANTS</h2>
+            <span class="section-count">22 productos</span>
+            <button class="view-all-link" type="button" data-open-filter="pantalones">Ver Todo</button>
+          </div>
+          <div class="carousel-controls">
+            <button class="carousel-arrow" type="button" data-carousel-prev="pantCarousel" aria-label="Anterior">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button class="carousel-arrow" type="button" data-carousel-next="pantCarousel" aria-label="Siguiente">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="product-carousel" id="pantCarousel"></div>
+      </section>
+
+      <!-- 5. SECCIÓN: POLERAS, HOODIES & CASACAS -->
+      <section class="product-section" id="sec-poleras" aria-labelledby="polerasHeading">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title" id="polerasHeading">POLERAS, HOODIES &amp; CASACAS</h2>
+            <span class="section-count">13 productos</span>
+            <button class="view-all-link" type="button" data-open-filter="poleras">Ver Todo</button>
+          </div>
+          <div class="carousel-controls">
+            <button class="carousel-arrow" type="button" data-carousel-prev="polerasCarousel" aria-label="Anterior">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button class="carousel-arrow" type="button" data-carousel-next="polerasCarousel" aria-label="Siguiente">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="product-carousel" id="polerasCarousel"></div>
+      </section>
+
+      <!-- 6. SECCIÓN: BVDs, SHORTS & CONJUNTOS (con toggle dinámico) -->
+      <section class="product-section popular-section" id="sec-combos" aria-labelledby="combosHeading">
+        <div class="section-header">
+          <div class="section-title-stack">
+            <h2 class="section-title" id="combosHeading">BVDs, SHORTS &amp; CONJUNTOS</h2>
+            <div class="pill-toggle-group" role="tablist" aria-label="Filtrar entre BVDs, Shorts y Conjuntos">
+              <button class="pill-toggle active" data-mix-tab="all" role="tab" aria-selected="true" type="button">Todos
+                (8)</button>
+              <button class="pill-toggle" data-mix-tab="bvds" role="tab" aria-selected="false" type="button">BVDs
+                (3)</button>
+              <button class="pill-toggle" data-mix-tab="shorts" role="tab" aria-selected="false" type="button">Shorts
+                (2)</button>
+              <button class="pill-toggle" data-mix-tab="conjuntos" role="tab" aria-selected="false"
+                type="button">Conjuntos (3)</button>
+            </div>
+          </div>
+          <div class="carousel-controls">
+            <button class="carousel-arrow" type="button" data-carousel-prev="mixCarousel" aria-label="Anterior">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button class="carousel-arrow" type="button" data-carousel-next="mixCarousel" aria-label="Siguiente">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="product-carousel" id="mixCarousel"></div>
+      </section>
+
+      <!-- 7. BRAND PROMO BANNER -->
+      <section class="brand-banner" aria-label="Club RL SPORT FITNESS">
+        <div class="brand-banner-inner">
+          <div class="brand-banner-copy">
+            <span class="banner-tag">PROMOCIONES ACTIVAS · RL SPORT FITNESS</span>
+            <h2 class="banner-title">ARMA TU OUTFIT EN <span class="text-yellow">RL SPORT</span></h2>
+            <p class="banner-desc">Aprovecha <strong>Joggers YLA 2× S/ 100</strong>, <strong>Calacas Oversize 3× S/
+                130</strong>, <strong>BVDs Gym 3× S/ 100</strong> y <strong>10% OFF adicional</strong> con el cupón
+              <strong>RL10</strong>.</p>
+          </div>
+          <div class="brand-banner-actions">
+            <button class="btn btn-yellow btn-lg" type="button" data-open-filter="all">Ver los 79 Productos</button>
+            <button class="btn btn-outline-yellow btn-lg" type="button" data-open-filter="conjuntos">Ver
+              Conjuntos</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. SECCIÓN: ACCESORIOS -->
+      <section class="product-section" id="sec-accesorios" aria-labelledby="accHeading">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 class="section-title" id="accHeading">ACCESORIOS FITNESS</h2>
+            <span class="section-count">4 productos</span>
+            <button class="view-all-link" type="button" data-open-filter="accesorios">Ver Todo</button>
+          </div>
+          <div class="carousel-controls">
+            <button class="carousel-arrow" type="button" data-carousel-prev="accessoriesCarousel" aria-label="Anterior">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button class="carousel-arrow" type="button" data-carousel-next="accessoriesCarousel"
+              aria-label="Siguiente">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="product-carousel carousel-4" id="accessoriesCarousel"></div>
+      </section>
+
+      <!-- 9. CATEGORY TILES -->
+      <section class="category-strip" aria-label="Explora por categoría">
+        <div class="category-grid">
+          <button class="category-tile" type="button" data-open-filter="compresores">
+            <img src="assets/men-tee-yellow.jpg" alt="Compresores" />
+            <div class="category-tile-overlay">
+              <span>COMPRESORES</span>
+              <span class="tile-cta">11 productos →</span>
+            </div>
+          </button>
+          <button class="category-tile" type="button" data-open-filter="polos">
+            <img src="assets/men-tee-stealth.jpg" alt="Polos Oversize" />
+            <div class="category-tile-overlay">
+              <span>POLOS OVERSIZE</span>
+              <span class="tile-cta">21 productos →</span>
+            </div>
+          </button>
+          <button class="category-tile" type="button" data-open-filter="pantalones">
+            <img src="assets/lookbook-men.jpg" alt="Baggys y Joggers" />
+            <div class="category-tile-overlay">
+              <span>BAGGYS &amp; JOGGERS</span>
+              <span class="tile-cta">22 productos →</span>
+            </div>
+          </button>
+          <button class="category-tile" type="button" data-open-filter="accesorios">
+            <img src="assets/promo-gifts.jpg" alt="Accesorios" />
+            <div class="category-tile-overlay">
+              <span>ACCESORIOS</span>
+              <span class="tile-cta">4 productos →</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- 10. SERVICE PERKS -->
+      <section class="perks-strip" aria-label="Ventajas RL SPORT FITNESS">
+        <div class="perks-grid">
+          <div class="perk-item">
+            <div class="perk-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+            </div>
+            <div>
+              <h3>Envío Gratis desde S/ 250</h3>
+              <p>Envíos seguros a todo el Perú.</p>
+            </div>
+          </div>
+          <div class="perk-item">
+            <div class="perk-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Cambios de Talla</h3>
+              <p>Te asesoramos según tus medidas.</p>
+            </div>
+          </div>
+          <div class="perk-item">
+            <div class="perk-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Calidad A1 &amp; G5</h3>
+              <p>Suplex brasilero, High Cotton y French Terry.</p>
+            </div>
+          </div>
+          <div class="perk-item">
+            <div class="perk-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3>Compra por WhatsApp</h3>
+              <p>Coordina pago y envío directamente con el vendedor.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- FULL CATALOG / FILTER VIEW (shown when user clicks "Ver Todo", search, or category) -->
+    <section class="catalog-view hidden" id="catalogView" aria-label="Catálogo de productos">
+      <div class="catalog-topbar">
+        <div>
+          <button class="back-home-btn" id="backHomeBtn" type="button">
+            ← Volver al inicio
+          </button>
+          <h2 class="catalog-title" id="catalogTitle">TODOS LOS PRODUCTOS</h2>
+          <p class="catalog-subtitle" id="catalogCount">0 productos</p>
+        </div>
+        <div class="catalog-sort">
+          <label for="sortSelect">Ordenar por:</label>
+          <select id="sortSelect" class="sort-select">
+            <option value="featured">Destacados</option>
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
+            <option value="rating">Mejor valorados</option>
+            <option value="newest">Más nuevos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="catalog-filters">
+        <div class="filter-pills" id="categoryFilterPills">
+          <!-- Populated dynamically with exact category counts -->
+        </div>
+        <div class="filter-pills size-filter-row" id="sizeFilterPills">
+          <span class="filter-label">Talla:</span>
+          <button class="size-chip active" data-size-filter="all" type="button">Todas</button>
+          <button class="size-chip" data-size-filter="S" type="button">S</button>
+          <button class="size-chip" data-size-filter="M" type="button">M</button>
+          <button class="size-chip" data-size-filter="L" type="button">L</button>
+          <button class="size-chip" data-size-filter="XL" type="button">XL</button>
+          <button class="size-chip" data-size-filter="Única" type="button">Única</button>
+        </div>
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-newsletter">
+        <a href="#inicio" class="brand-logo footer-logo" aria-label="RL SPORT FITNESS">
+          <span class="brand-lockup footer-lockup">
+            <svg class="brand-crown" viewBox="0 0 40 22" width="26" height="14" fill="none" aria-hidden="true">
+              <path d="M4 18L2 6L12 12L20 2L28 12L38 6L36 18H4Z" fill="#F8CB0C" stroke="#060403" stroke-width="1.2"
+                stroke-linejoin="round"></path>
+              <rect x="4" y="18.5" width="32" height="2.6" rx="1" fill="#EEC30E"></rect>
+            </svg>
+            <span class="brand-text-silver">RL SPORT</span>
+            <span class="brand-sub-gold">FITNESS</span>
+          </span>
+        </a>
+        <p>Únete a la comunidad <strong>RL SPORT FITNESS</strong> y obtén un <strong>10% OFF</strong> en tu primera
+          compra con el código <span class="code-pill">RL10</span>.</p>
+        <form class="newsletter-form" id="newsletterForm">
+          <input type="email" id="newsletterEmail" placeholder="Tu correo electrónico" required />
+          <button class="btn btn-yellow" type="submit">Suscribirme</button>
+        </form>
+        <p class="newsletter-msg hidden" id="newsletterMsg"></p>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>AYUDA</h4>
+          <ul>
+            <li><button type="button" data-toast="Centro de ayuda abierto (demo)">Preguntas frecuentes</button></li>
+            <li><button type="button" data-toast="Envíos express 24–72 h laborables">Envíos y entregas</button></li>
+            <li><button type="button" data-toast="Tienes 30 días para cambios gratis">Devoluciones</button></li>
+            <li><button type="button" data-toast="Usa el botón de talla en cada prenda">Guía de tallas</button></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>CATEGORÍAS</h4>
+          <ul>
+            <li><button type="button" data-open-filter="compresores">Compresores</button></li>
+            <li><button type="button" data-open-filter="polos">Polos Oversize &amp; Boxy</button></li>
+            <li><button type="button" data-open-filter="pantalones">Baggys &amp; Joggers</button></li>
+            <li><button type="button" data-open-filter="poleras">Poleras &amp; Hoodies</button></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>RL SPORT FITNESS</h4>
+          <ul>
+            <li><button type="button" data-toast="RL SPORT FITNESS — Diseñado para atletas">Sobre nosotros</button></li>
+            <li><button type="button" data-toast="Programa de atletas abierto próximamente">Atletas RL</button></li>
+            <li><button type="button" data-toast="Compromiso sostenible con poliéster reciclado">Sostenibilidad</button>
+            </li>
+            <li><button type="button" id="footerAccountBtn">Mi cuenta</button></li>
+            <li><a href="admin.html">Panel administrativo</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 <strong>RL SPORT FITNESS</strong>. Todos los derechos reservados.</p>
+      <div class="footer-payments">
+        <span>VENTAS POR WHATSAPP</span>
+        <span>PAGO COORDINADO CON EL VENDEDOR</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- RIGHT DRAWER: SHOPPING BAG -->
+  <div class="drawer-backdrop hidden" id="cartBackdrop"></div>
+  <aside class="side-drawer" id="cartDrawer" aria-hidden="true" aria-label="Bolsa de compras">
+    <div class="side-drawer-header">
+      <h3>TU BOLSA <span class="text-muted-sm" id="cartHeaderCount">(0)</span></h3>
+      <button class="drawer-close" id="cartCloseBtn" type="button" aria-label="Cerrar bolsa">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="shipping-progress">
+      <p id="shippingProgressText">Te faltan <strong>S/ 250.00</strong> para envío gratis</p>
+      <div class="progress-track">
+        <div class="progress-fill" id="shippingProgressFill" style="width: 0%;"></div>
+      </div>
+    </div>
+
+    <div class="side-drawer-body" id="cartItemsContainer"></div>
+
+    <div class="side-drawer-footer" id="cartFooter">
+      <form class="promo-form" id="promoForm">
+        <input type="text" id="promoInput" placeholder="Código promo (ej: RL10)" />
+        <button class="btn btn-outline-dark" type="submit">Aplicar</button>
+      </form>
+      <p class="promo-feedback hidden" id="promoFeedback"></p>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong id="cartSubtotal">$0.00</strong>
+      </div>
+      <div class="summary-row hidden" id="discountRow">
+        <span>Descuento (RL10)</span>
+        <strong class="discount-text" id="cartDiscount">-$0.00</strong>
+      </div>
+      <div class="summary-row total-row">
+        <span>Total estimado</span>
+        <strong id="cartTotal">$0.00</strong>
+      </div>
+      <button class="btn btn-yellow btn-full" id="checkoutBtn" type="button">CONTINUAR POR WHATSAPP</button>
+      <p class="checkout-note">No se realiza ningún pago en esta página. Disponibilidad, envío y pago se coordinan por WhatsApp.</p>
+    </div>
+  </aside>
+
+  <!-- RIGHT DRAWER: WISHLIST -->
+  <div class="drawer-backdrop hidden" id="wishlistBackdrop"></div>
+  <aside class="side-drawer" id="wishlistDrawer" aria-hidden="true" aria-label="Lista de deseos">
+    <div class="side-drawer-header">
+      <h3>FAVORITOS <span class="text-muted-sm" id="wishlistHeaderCount">(0)</span></h3>
+      <button class="drawer-close" id="wishlistCloseBtn" type="button" aria-label="Cerrar favoritos">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div class="side-drawer-body" id="wishlistItemsContainer"></div>
+  </aside>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div class="modal-backdrop hidden" id="productModalBackdrop">
+    <div class="modal product-modal" id="productModal" role="dialog" aria-modal="true"
+      aria-labelledby="modalProductTitle">
+      <button class="modal-close" id="productModalClose" type="button" aria-label="Cerrar vista rápida">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="product-modal-grid" id="productModalContent"></div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT / LOGIN MODAL -->
+  <div class="modal-backdrop hidden" id="accountModalBackdrop">
+    <div class="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+      <button class="modal-close" id="accountModalClose" type="button" aria-label="Cerrar cuenta">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <div class="account-modal-inner">
+        <div class="account-brand">
+          <svg viewBox="0 0 40 22" width="32" height="18" fill="none" aria-hidden="true">
+            <path d="M4 18L2 6L12 12L20 2L28 12L38 6L36 18H4Z" fill="#F8CB0C" stroke="#060403" stroke-width="1.2"
+              stroke-linejoin="round"></path>
+            <rect x="4" y="18.5" width="32" height="2.6" rx="1" fill="#EEC30E"></rect>
+          </svg>
+          <h3 id="accountModalTitle">RL SPORT FITNESS</h3>
+        </div>
+        <a class="admin-access-link" href="admin.html">Acceso de administrador <span aria-hidden="true">↗</span></a>
+        <div class="account-tabs">
+          <button class="account-tab active" data-auth-tab="login" type="button">Iniciar sesión</button>
+          <button class="account-tab" data-auth-tab="register" type="button">Crear cuenta</button>
+        </div>
+        <form id="authForm" class="auth-form">
+          <div class="form-group hidden" id="authNameGroup">
+            <label for="authName">Nombre completo</label>
+            <input type="text" id="authName" placeholder="Ej: Carlos Mendoza" />
+          </div>
+          <div class="form-group">
+            <label for="authEmail">Correo electrónico</label>
+            <input type="email" id="authEmail" placeholder="tu@correo.com" required />
+          </div>
+          <div class="form-group">
+            <label for="authPassword">Contraseña</label>
+            <input type="password" id="authPassword" placeholder="••••••••" required />
+          </div>
+          <button class="btn btn-yellow btn-full" type="submit" id="authSubmitBtn">ENTRAR</button>
+        </form>
+        <div class="account-perks">
+          <span>✓ Seguimiento de pedidos</span>
+          <span>✓ Favoritos sincronizados</span>
+          <span>✓ Acceso anticipado a drops</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
