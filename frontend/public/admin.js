@@ -52,7 +52,7 @@ document.querySelector('#loginForm').addEventListener('submit', (event) => {
       sessionStorage.removeItem(ADMIN_TOKEN_KEY);
       showAdminApp(false);
       message.textContent = error instanceof TypeError
-        ? 'No se pudo conectar con Docker. Comprueba que el servicio esté iniciado.'
+        ? 'No se pudo conectar con el servidor/API. Comprueba que la aplicación esté iniciada y que la base de datos esté disponible.'
         : error.message;
       document.querySelector('#adminPassword').value = '';
     });

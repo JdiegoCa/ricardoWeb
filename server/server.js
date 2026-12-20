@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const vm = require('node:vm');
 const express = require('express');
 const multer = require('multer');
@@ -16,7 +17,7 @@ const adminPassword = process.env.ADMIN_PASSWORD || 'rlsport';
 const whatsappPhone = (process.env.WHATSAPP_PHONE || '').replace(/\D/g, '');
 const adminTokens = new Map();
 const tokenLifetimeMs = 12 * 60 * 60 * 1000;
-const dbDriver = (process.env.DB_DRIVER || (process.env.DATABASE_URL || '').startsWith('mysql') ? 'mysql' : 'postgres');
+const dbDriver = (process.env.DB_DRIVER || ((process.env.DATABASE_URL || '').startsWith('mysql') ? 'mysql' : 'mysql')).toLowerCase();
 const pool = dbDriver === 'mysql'
   ? mysql.createPool({
       host: process.env.DB_HOST,
@@ -77,6 +78,8 @@ function loadBundledCatalog() {
 
 const bundledCatalog = loadBundledCatalog();
 const categoryIds = new Set(bundledCatalog.categories.map((category) => category.id));
+let databaseAvailable = true;
+let memoryProducts = bundledCatalog.products.map((product) => ({ ...product }));
 
 function requireAdmin(req, res, next) {
   const authorization = req.get('authorization') || '';
@@ -140,8 +143,8 @@ async function seedDatabase() {
 }
 
 app.get('/api/health', asyncRoute(async (req, res) => {
-  await dbQuery('SELECT 1');
-  res.json({ status: 'ok' });
+  if (databaseAvailable) await dbQuery('SELECT 1');
+  res.json({ status: 'ok', database: databaseAvailable ? 'connected' : 'memory' });
 }));
 
 app.get('/api/store-config', (req, res) => {
@@ -149,6 +152,7 @@ app.get('/api/store-config', (req, res) => {
 });
 
 app.get('/api/products', asyncRoute(async (req, res) => {
+  if (!databaseAvailable) return res.json(memoryProducts);
   const { rows } = await dbQuery('SELECT payload FROM products ORDER BY position ASC, product_id ASC');
   res.json(rows.map((row) => dbDriver === 'mysql' && typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload));
 }));
@@ -191,6 +195,14 @@ app.post('/api/products', requireAdmin, asyncRoute(async (req, res) => {
   const product = req.body;
   if (!isValidProduct(product)) return res.status(400).json({ error: 'Datos de producto inválidos.' });
 
+  if (!databaseAvailable) {
+    if (memoryProducts.some((item) => item.id === product.id)) {
+      return res.status(409).json({ error: 'Ya existe un producto con ese identificador.' });
+    }
+    memoryProducts.unshift({ ...product, name: product.name.trim() });
+    return res.status(201).json(product);
+  }
+
   const { rows } = await dbQuery('SELECT COALESCE(MIN(position), 0) - 1 AS position FROM products');
   try {
     await dbQuery(
@@ -208,6 +220,13 @@ app.put('/api/products/:id', requireAdmin, asyncRoute(async (req, res) => {
   const product = req.body;
   if (!isValidProduct(product) || product.id !== req.params.id) {
     return res.status(400).json({ error: 'Datos de producto inválidos.' });
+  }
+
+  if (!databaseAvailable) {
+    const index = memoryProducts.findIndex((item) => item.id === req.params.id);
+    if (index < 0) return res.status(404).json({ error: 'Producto no encontrado.' });
+    memoryProducts[index] = { ...product, name: product.name.trim() };
+    return res.json(memoryProducts[index]);
   }
 
   if (dbDriver === 'mysql') {
@@ -229,6 +248,13 @@ app.put('/api/products/:id', requireAdmin, asyncRoute(async (req, res) => {
 }));
 
 app.delete('/api/products/:id', requireAdmin, asyncRoute(async (req, res) => {
+  if (!databaseAvailable) {
+    const index = memoryProducts.findIndex((item) => item.id === req.params.id);
+    if (index < 0) return res.status(404).json({ error: 'Producto no encontrado.' });
+    memoryProducts.splice(index, 1);
+    return res.status(204).end();
+  }
+
   const result = await dbQuery('DELETE FROM products WHERE product_id = $1', [req.params.id]);
   const rowCount = dbDriver === 'mysql' ? result.rowCount : result.rowCount;
   if (!rowCount) return res.status(404).json({ error: 'Producto no encontrado.' });
@@ -256,6 +282,13 @@ async function start() {
 }
 
 start().catch((error) => {
-  console.error(`No se pudo iniciar la API o conectar con ${dbDriver === 'mysql' ? 'MySQL' : 'PostgreSQL'}:`, error);
-  process.exit(1);
+  const allowMemoryMode = process.env.NODE_ENV !== 'production' && process.env.ALLOW_MEMORY_MODE !== '0';
+  if (!allowMemoryMode) {
+    console.error(`No se pudo iniciar la API o conectar con ${dbDriver === 'mysql' ? 'MySQL' : 'PostgreSQL'}:`, error);
+    process.exit(1);
+  }
+
+  databaseAvailable = false;
+  console.warn(`Base de datos no disponible; iniciando modo local en memoria (${dbDriver === 'mysql' ? 'MySQL' : 'PostgreSQL'}).`);
+  app.listen(port, '0.0.0.0', () => console.log(`RL SPORT disponible en el puerto ${port} (modo local en memoria).`));
 });
