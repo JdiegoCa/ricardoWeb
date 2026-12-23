@@ -10,6 +10,13 @@ const productImagePreview = document.querySelector('#productImagePreview');
 const defaultImage = 'assets/men-tee-stealth.jpg';
 
 let inventory = [];
+let savingProduct = false;
+let previewObjectUrl = '';
+
+function clearPreviewUrl() {
+  if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+  previewObjectUrl = '';
+}
 
 function adminHeaders(includeJson = false) {
   const headers = { Authorization: `Bearer ${sessionStorage.getItem(ADMIN_TOKEN_KEY) || ''}` };
@@ -152,6 +159,7 @@ function setFormMessage(message, isError = false) {
 }
 
 function resetForm() {
+  clearPreviewUrl();
   productForm.reset();
   document.querySelector('#productId').value = '';
   document.querySelector('#productImage').value = '';
@@ -166,6 +174,9 @@ function resetForm() {
 }
 
 function editProduct(product) {
+  if (savingProduct) return;
+  clearPreviewUrl();
+  productImageFile.value = '';
   document.querySelector('#productId').value = product.id;
   document.querySelector('#productName').value = product.name || '';
   document.querySelector('#productSubtitle').value = product.subtitle || '';
@@ -191,6 +202,7 @@ function editProduct(product) {
 
 productForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (savingProduct) return;
   const id = document.querySelector('#productId').value;
   const existing = inventory.find((product) => product.id === id);
   const sizes = document.querySelector('#productSizes').value.split(',').map((size) => size.trim()).filter(Boolean);
@@ -214,9 +226,21 @@ productForm.addEventListener('submit', async (event) => {
     promo: document.querySelector('#productPromo').value.trim() || null
   };
 
+  const saveButton = document.querySelector('#saveProductButton');
+  const originalLabel = saveButton.textContent;
+  savingProduct = true;
+  const controls = Array.from(productForm.elements);
+  const disabledStates = controls.map((control) => control.disabled);
+  controls.forEach((control) => { control.disabled = true; });
+  productForm.setAttribute('aria-busy', 'true');
+  saveButton.textContent = 'Guardando…';
+  setFormMessage('Guardando producto…');
+  let saved = false;
   try {
     const imageFile = productImageFile.files[0];
     if (imageFile) {
+      if (imageFile.size > 5 * 1024 * 1024) throw new Error('La imagen supera el límite de 5 MB.');
+      setFormMessage('Optimizando y guardando la foto…');
       const uploadData = new FormData();
       uploadData.append('image', imageFile);
       const uploadResponse = await fetch('/api/admin/uploads', {
@@ -226,6 +250,8 @@ productForm.addEventListener('submit', async (event) => {
       });
       const uploadResult = await readApiResponse(uploadResponse);
       updated.image = uploadResult.image;
+      document.querySelector('#productImage').value = uploadResult.image;
+      productImageFile.value = '';
       updated.imagePending = false;
     }
 
@@ -239,14 +265,21 @@ productForm.addEventListener('submit', async (event) => {
       ? inventory.map((product) => product.id === id ? savedProduct : product)
       : [savedProduct, ...inventory];
     renderProducts();
+    saved = true;
     resetForm();
     setFormMessage(existing ? 'Cambios guardados en la base de datos.' : 'Producto guardado en la base de datos.');
   } catch (error) {
     setFormMessage(error.message, true);
+  } finally {
+    controls.forEach((control, index) => { control.disabled = disabledStates[index]; });
+    productForm.removeAttribute('aria-busy');
+    savingProduct = false;
+    saveButton.textContent = saved ? 'Agregar al catálogo' : originalLabel;
   }
 });
 
 productList.addEventListener('click', async (event) => {
+  if (savingProduct) return;
   const editButton = event.target.closest('[data-edit]');
   const deleteButton = event.target.closest('[data-delete]');
   if (editButton) {
@@ -274,9 +307,16 @@ productList.addEventListener('click', async (event) => {
 productSearch.addEventListener('input', renderProducts);
 categoryFilter.addEventListener('change', renderProducts);
 productImageFile.addEventListener('change', () => {
+  clearPreviewUrl();
   const imageFile = productImageFile.files[0];
   if (!imageFile) return;
-  productImagePreview.src = URL.createObjectURL(imageFile);
+  if (imageFile.size > 5 * 1024 * 1024) {
+    productImageFile.value = '';
+    setFormMessage('La imagen supera el límite de 5 MB.', true);
+    return;
+  }
+  previewObjectUrl = URL.createObjectURL(imageFile);
+  productImagePreview.src = previewObjectUrl;
   productImagePreview.classList.remove('hidden');
 });
 document.querySelector('#cancelEditButton').addEventListener('click', resetForm);

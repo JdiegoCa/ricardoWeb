@@ -7,9 +7,22 @@ const FREE_SHIPPING_THRESHOLD = typeof FREE_SHIPPING_PEN !== 'undefined' ? FREE_
 const STORAGE_CART_KEY = 'rl_sport_cart_v2';
 const STORAGE_WISH_KEY = 'rl_sport_wish_v2';
 
+function readStoredList(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(value) ? value : [];
+  } catch {
+    return [];
+  }
+}
+
+function escapeHtml(value = '') {
+  return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+}
+
 const state = {
-  cart: JSON.parse(localStorage.getItem(STORAGE_CART_KEY) || '[]'),
-  wishlist: JSON.parse(localStorage.getItem(STORAGE_WISH_KEY) || '[]'),
+  cart: readStoredList(STORAGE_CART_KEY),
+  wishlist: readStoredList(STORAGE_WISH_KEY),
   promoApplied: false,
   announcementIndex: 0,
   announcementPaused: false,
@@ -165,7 +178,7 @@ function initHeader() {
       return;
     }
     const matches = PRODUCTS.filter((p) =>
-      `${p.name} ${p.subtitle} ${p.category} ${p.description}`.toLowerCase().includes(q)
+      `${escapeHtml(p.name)} ${escapeHtml(p.subtitle)} ${p.category} ${escapeHtml(p.description)}`.toLowerCase().includes(q)
     );
     renderSearchDropdown(matches, q);
   });
@@ -194,7 +207,7 @@ function initHeader() {
 function renderSearchDropdown(matches, query) {
   const dropdown = $('#searchDropdown');
   if (matches.length === 0) {
-    dropdown.innerHTML = `<div class="search-drop-title">Sin resultados para "${query}"</div><p style="font-size:12px;color:#ACABAC;margin:4px 4px 6px;">Prueba buscar "Onix", "Batman", "YoungLA", "Calacas" o "BVDs".</p>`;
+    dropdown.innerHTML = `<div class="search-drop-title">Sin resultados para "${escapeHtml(query)}"</div><p style="font-size:12px;color:#ACABAC;margin:4px 4px 6px;">Prueba buscar "Onix", "Batman", "YoungLA", "Calacas" o "BVDs".</p>`;
     dropdown.classList.remove('hidden');
     return;
   }
@@ -203,11 +216,11 @@ function renderSearchDropdown(matches, query) {
   dropdown.innerHTML = `
     <div class="search-drop-title">${matches.length} producto${matches.length > 1 ? 's' : ''} encontrado${matches.length > 1 ? 's' : ''}</div>
     ${top.map((p) => `
-      <button type="button" class="search-result-item" data-open-product="${p.id}">
-        <img src="${p.image}" alt="${p.name}" />
+      <button type="button" class="search-result-item" data-open-product="${escapeHtml(p.id)}">
+        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" />
         <div class="search-result-meta">
-          <div class="search-result-name">${p.name}</div>
-          <div class="search-result-sub">${getCategoryLabel(p.category)} · ${p.subtitle}</div>
+          <div class="search-result-name">${escapeHtml(p.name)}</div>
+          <div class="search-result-sub">${getCategoryLabel(p.category)} · ${escapeHtml(p.subtitle)}</div>
         </div>
         <span class="search-result-price">${formatMoney(p.price)}</span>
       </button>
@@ -282,7 +295,7 @@ function renderMegaMenu(tab) {
 
   promos.innerHTML = data.promos.map((p, idx) => `
     <button class="mega-promo-card" type="button" data-promo-idx="${idx}">
-      <img src="${p.image}" alt="${p.label}" />
+      <img src="${escapeHtml(p.image)}" alt="${p.label}" />
       <div class="mega-promo-overlay">
         <span class="mega-promo-label">${p.label}</span>
         <span class="mega-promo-sub">${p.sub} →</span>
@@ -324,27 +337,27 @@ function createProductCardHTML(p) {
   }
 
   const quickActionHTML = isSoldOut
-    ? `<button type="button" class="sold-out-bar" data-notify="${p.id}">Avisarme cuando vuelva</button>`
+    ? `<button type="button" class="sold-out-bar" data-notify="${escapeHtml(p.id)}">Avisarme cuando vuelva</button>`
     : isConsult
-      ? `<button type="button" class="sold-out-bar" data-open-product="${p.id}">Ver detalles / Consultar</button>`
+      ? `<button type="button" class="sold-out-bar" data-open-product="${escapeHtml(p.id)}">Ver detalles / Consultar</button>`
       : `
         <div class="quick-size-overlay" aria-label="Añadir talla rápida">
           <div class="quick-size-label">Añadir talla rápida</div>
           <div class="quick-size-grid">
             ${p.sizes.map((size) => {
               const disabled = p.outOfStockSizes.includes(size);
-              return `<button type="button" class="quick-size-btn" data-quick-add="${p.id}" data-size="${size}" ${disabled ? 'disabled' : ''}>${size}</button>`;
+              return `<button type="button" class="quick-size-btn" data-quick-add="${escapeHtml(p.id)}" data-size="${size}" ${disabled ? 'disabled' : ''}>${size}</button>`;
             }).join('')}
           </div>
         </div>
       `;
 
   return `
-    <article class="product-card" data-product-card="${p.id}">
-      <div class="card-media" data-open-product="${p.id}">
-        <img src="${p.image}" alt="${p.name}" class="card-img" loading="lazy" />
+    <article class="product-card" data-product-card="${escapeHtml(p.id)}">
+      <div class="card-media" data-open-product="${escapeHtml(p.id)}">
+        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="card-img" loading="lazy" />
         ${pct > 0 && !isSoldOut ? `<span class="discount-pill">-${pct}%</span>` : ''}
-        <button class="card-wishlist ${isWished ? 'active' : ''}" type="button" data-wish-toggle="${p.id}" aria-label="Guardar en favoritos">
+        <button class="card-wishlist ${isWished ? 'active' : ''}" type="button" data-wish-toggle="${escapeHtml(p.id)}" aria-label="Guardar en favoritos">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"></path>
           </svg>
@@ -354,13 +367,13 @@ function createProductCardHTML(p) {
       </div>
       <div class="card-info">
         <div class="card-top-row">
-          <h3 class="card-title" data-open-product="${p.id}">${p.name}</h3>
+          <h3 class="card-title" data-open-product="${escapeHtml(p.id)}">${escapeHtml(p.name)}</h3>
           <span class="card-rating" title="${p.reviews} reseñas">
             <svg viewBox="0 0 24 24" width="12" height="12"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon></svg>
-            ${p.rating % 1 === 0 ? p.rating.toFixed(0) : p.rating.toFixed(1)}
+            ${Number(p.rating || 0).toFixed(Number(p.rating || 0) % 1 === 0 ? 0 : 1)}
           </span>
         </div>
-        <p class="card-sub">${p.subtitle}</p>
+        <p class="card-sub">${escapeHtml(p.subtitle)}</p>
         <div class="card-price-row">
           <p class="card-price">${formatMoney(p.price)}</p>
           ${p.originalPrice ? `<span class="card-price-old">${formatMoney(p.originalPrice)}</span>` : ''}
@@ -396,7 +409,7 @@ function bindCardEvents(container) {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const prod = PRODUCTS.find((p) => p.id === btn.dataset.notify);
-      showToast(`Te avisaremos cuando vuelva <strong>${prod.name}</strong>`);
+      showToast(`Te avisaremos cuando vuelva <strong>${escapeHtml(prod.name)}</strong>`);
     });
   });
 }
@@ -541,7 +554,7 @@ function renderCatalog() {
   if (state.catalogSearch) {
     const q = state.catalogSearch.toLowerCase();
     list = list.filter((p) =>
-      `${p.name} ${p.subtitle} ${p.category} ${p.description}`.toLowerCase().includes(q)
+      `${escapeHtml(p.name)} ${escapeHtml(p.subtitle)} ${p.category} ${escapeHtml(p.description)}`.toLowerCase().includes(q)
     );
   }
 
@@ -624,10 +637,10 @@ function toggleWishlist(productId) {
   const prod = PRODUCTS.find((p) => p.id === productId);
   if (idx >= 0) {
     state.wishlist.splice(idx, 1);
-    showToast(`Eliminado de favoritos: <strong>${prod.name}</strong>`);
+    showToast(`Eliminado de favoritos: <strong>${escapeHtml(prod.name)}</strong>`);
   } else {
     state.wishlist.push(productId);
-    showToast(`Guardado en favoritos: <strong>${prod.name}</strong>`);
+    showToast(`Guardado en favoritos: <strong>${escapeHtml(prod.name)}</strong>`);
   }
   saveState();
   syncWishlistIcons();
@@ -685,16 +698,16 @@ function renderWishlistDrawer() {
     if (!p) return '';
     return `
       <div class="drawer-item">
-        <img src="${p.image}" alt="${p.name}" />
+        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" />
         <div class="drawer-item-info">
-          <h4 class="drawer-item-title">${p.name}</h4>
-          <span class="drawer-item-meta">${getCategoryLabel(p.category)} · ${p.subtitle}</span>
+          <h4 class="drawer-item-title">${escapeHtml(p.name)}</h4>
+          <span class="drawer-item-meta">${getCategoryLabel(p.category)} · ${escapeHtml(p.subtitle)}</span>
           <span class="drawer-item-price">${formatMoney(p.price)}</span>
           <div class="drawer-item-actions">
-            <button type="button" class="btn btn-yellow" style="padding:7px 14px;font-size:11px;" data-wish-to-cart="${p.id}">
+            <button type="button" class="btn btn-yellow" style="padding:7px 14px;font-size:11px;" data-wish-to-cart="${escapeHtml(p.id)}">
               ${p.status === 'agotado' ? 'Agotado' : p.price === null ? 'Consultar' : 'Añadir'}
             </button>
-            <button type="button" class="remove-btn" data-wish-remove="${p.id}">Quitar</button>
+            <button type="button" class="remove-btn" data-wish-remove="${escapeHtml(p.id)}">Quitar</button>
           </div>
         </div>
       </div>
@@ -733,7 +746,7 @@ function addToCart(productId, size, openDrawer = false) {
 
   saveState();
   renderCartDrawer();
-  showToast(`Añadido: <strong>${prod.name}</strong> (Talla ${size})`);
+  showToast(`Añadido: <strong>${escapeHtml(prod.name)}</strong> (Talla ${size})`);
   if (openDrawer) openCartDrawer();
 }
 
@@ -809,18 +822,18 @@ function renderCartDrawer() {
     subtotal += lineTotal;
     return `
       <div class="drawer-item">
-        <img src="${p.image}" alt="${p.name}" />
+        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" />
         <div class="drawer-item-info">
-          <h4 class="drawer-item-title">${p.name}</h4>
+          <h4 class="drawer-item-title">${escapeHtml(p.name)}</h4>
           <span class="drawer-item-meta">${getCategoryLabel(p.category)} · Talla <strong>${item.size}</strong></span>
           <span class="drawer-item-price">${formatMoney(lineTotal)}</span>
           <div class="drawer-item-actions">
             <div class="qty-control">
-              <button type="button" class="qty-btn" data-qty-dec="${p.id}" data-size="${item.size}" aria-label="Disminuir">−</button>
+              <button type="button" class="qty-btn" data-qty-dec="${escapeHtml(p.id)}" data-size="${item.size}" aria-label="Disminuir">−</button>
               <span class="qty-val">${item.qty}</span>
-              <button type="button" class="qty-btn" data-qty-inc="${p.id}" data-size="${item.size}" aria-label="Aumentar">+</button>
+              <button type="button" class="qty-btn" data-qty-inc="${escapeHtml(p.id)}" data-size="${item.size}" aria-label="Aumentar">+</button>
             </div>
-            <button type="button" class="remove-btn" data-cart-remove="${p.id}" data-size="${item.size}">Eliminar</button>
+            <button type="button" class="remove-btn" data-cart-remove="${escapeHtml(p.id)}" data-size="${item.size}">Eliminar</button>
           </div>
         </div>
       </div>
@@ -860,14 +873,14 @@ function openProductModal(productId) {
 
   $('#productModalContent').innerHTML = `
     <div class="modal-img-wrap">
-      <img src="${prod.image}" alt="${prod.name}" />
-      ${prod.promo ? `<span class="status-badge ${prod.status}">${prod.promo}</span>` : ''}
+      <img src="${escapeHtml(prod.image)}" alt="${escapeHtml(prod.name)}" />
+      ${prod.promo ? `<span class="status-badge ${escapeHtml(prod.status)}">${escapeHtml(prod.promo)}</span>` : ''}
     </div>
     <div class="modal-details">
       <span class="modal-kicker">RL SPORT FITNESS · ${getCategoryLabel(prod.category).toUpperCase()}</span>
-      <h2 class="modal-title" id="modalProductTitle">${prod.name}</h2>
+      <h2 class="modal-title" id="modalProductTitle">${escapeHtml(prod.name)}</h2>
       <div class="modal-meta">
-        <span>${prod.subtitle}</span>
+        <span>${escapeHtml(prod.subtitle)}</span>
         <span class="card-rating">
           <svg viewBox="0 0 24 24" width="13" height="13"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon></svg>
           ${prod.rating.toFixed(1)} (${prod.reviews})
@@ -877,7 +890,7 @@ function openProductModal(productId) {
         <div class="modal-price">${formatMoney(prod.price)}</div>
         ${prod.originalPrice ? `<span class="card-price-old" style="font-size:16px;">${formatMoney(prod.originalPrice)}</span>` : ''}
       </div>
-      <p class="modal-desc">${prod.description}</p>
+      <p class="modal-desc">${escapeHtml(prod.description)}</p>
 
       <div>
         <div class="modal-sizes-header">
@@ -920,12 +933,12 @@ function openProductModal(productId) {
 
   $('#modalAddCartBtn').addEventListener('click', () => {
     if (isSoldOut) {
-      showToast(`Te avisaremos cuando regrese <strong>${prod.name}</strong>`);
+      showToast(`Te avisaremos cuando regrese <strong>${escapeHtml(prod.name)}</strong>`);
       closeProductModal();
       return;
     }
     if (isConsult) {
-      showToast(`Consulta el precio de <strong>${prod.name}</strong> cuando agreguemos la foto detallada.`);
+      showToast(`Consulta el precio de <strong>${escapeHtml(prod.name)}</strong> cuando agreguemos la foto detallada.`);
       closeProductModal();
       return;
     }
