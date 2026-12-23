@@ -5,6 +5,7 @@ require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const vm = require('node:vm');
 const express = require('express');
 const multer = require('multer');
+const sharp = require('sharp');
 const { Pool: PgPool } = require('pg');
 const mysql = require('mysql2/promise');
 
@@ -12,8 +13,8 @@ const app = express();
 const port = Number(process.env.PORT || 3000);
 const staticRoot = path.join(__dirname, '..', 'frontend', 'public');
 const uploadsRoot = process.env.UPLOADS_DIR || path.join(__dirname, 'uploads');
-const adminUsername = process.env.ADMIN_USERNAME || 'rl sport';
-const adminPassword = process.env.ADMIN_PASSWORD || 'rlsport';
+const adminUsername = process.env.ADMIN_USERNAME || '';
+const adminPassword = process.env.ADMIN_PASSWORD || '';
 const whatsappPhone = (process.env.WHATSAPP_PHONE || '').replace(/\D/g, '');
 const adminTokens = new Map();
 const tokenLifetimeMs = 12 * 60 * 60 * 1000;
@@ -30,8 +31,7 @@ const pool = dbDriver === 'mysql'
     })
   : new PgPool({ connectionString: process.env.DATABASE_URL });
 
-function toMySql(sql, params) {
-  if (!params || !params.length) return [sql, []];
+function toMySql(sql, params = []) {
   let converted = sql;
   const orderedParams = [];
   const placeholders = [...sql.matchAll(/\$(\d+)/g)].map((match) => Number(match[1]));
@@ -56,15 +56,17 @@ const imageTypes = new Map([
 fs.mkdirSync(uploadsRoot, { recursive: true });
 
 const imageUpload = multer({
-  storage: multer.diskStorage({
-    destination: uploadsRoot,
-    filename: (req, file, callback) => callback(null, `${crypto.randomUUID()}${imageTypes.get(file.mimetype).extension}`)
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
   fileFilter: (req, file, callback) => callback(null, imageTypes.has(file.mimetype))
 });
 
 app.use(express.json({ limit: '1mb' }));
+app.disable('x-powered-by');
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 
 const asyncRoute = (handler) => (req, res, next) => {
   Promise.resolve(handler(req, res, next)).catch(next);
@@ -80,6 +82,22 @@ const bundledCatalog = loadBundledCatalog();
 const categoryIds = new Set(bundledCatalog.categories.map((category) => category.id));
 let databaseAvailable = true;
 let memoryProducts = bundledCatalog.products.map((product) => ({ ...product }));
+const memoryImages = new Map();
+
+function normalizeProduct(product) {
+  return {
+    ...product,
+    name: product.name.trim(),
+    subtitle: typeof product.subtitle === 'string' ? product.subtitle : '',
+    description: typeof product.description === 'string' ? product.description : '',
+    sizes: Array.isArray(product.sizes) ? product.sizes.filter((size) => typeof size === 'string') : [],
+    outOfStockSizes: Array.isArray(product.outOfStockSizes) ? product.outOfStockSizes.filter((size) => typeof size === 'string') : [],
+    features: Array.isArray(product.features) ? product.features.filter((feature) => typeof feature === 'string') : [],
+    rating: Number.isFinite(product.rating) ? product.rating : 0,
+    reviews: Number.isFinite(product.reviews) ? product.reviews : 0,
+    image: typeof product.image === 'string' ? product.image : 'assets/men-tee-stealth.jpg'
+  };
+}
 
 function requireAdmin(req, res, next) {
   const authorization = req.get('authorization') || '';
@@ -154,10 +172,11 @@ app.get('/api/store-config', (req, res) => {
 app.get('/api/products', asyncRoute(async (req, res) => {
   if (!databaseAvailable) return res.json(memoryProducts);
   const { rows } = await dbQuery('SELECT payload FROM products ORDER BY position ASC, product_id ASC');
-  res.json(rows.map((row) => dbDriver === 'mysql' && typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload));
+  res.json(rows.map((row) => normalizeProduct(dbDriver === 'mysql' && typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload)));
 }));
 
 app.post('/api/admin/login', asyncRoute(async (req, res) => {
+  if (!adminUsername || !adminPassword) return res.status(503).json({ error: 'Configura las credenciales del administrador antes de iniciar sesión.' });
   const username = typeof req.body.username === 'string' ? req.body.username.trim().toLowerCase() : '';
   const password = typeof req.body.password === 'string' ? req.body.password : '';
   if (username !== adminUsername.trim().toLowerCase() || password !== adminPassword) {
@@ -175,15 +194,23 @@ app.get('/api/admin/session', requireAdmin, (req, res) => {
 
 app.post('/api/admin/uploads', requireAdmin, imageUpload.single('image'), asyncRoute(async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Selecciona una imagen JPG, PNG o WebP.' });
-  const header = Buffer.alloc(12);
-  const fileHandle = await fs.promises.open(req.file.path, 'r');
-  await fileHandle.read(header, 0, header.length, 0);
-  await fileHandle.close();
+  const header = req.file.buffer.subarray(0, 12);
   if (!imageTypes.get(req.file.mimetype).matches(header)) {
-    await fs.promises.unlink(req.file.path);
     return res.status(400).json({ error: 'El contenido del archivo no coincide con una imagen válida.' });
   }
-  res.status(201).json({ image: `/uploads/${req.file.filename}` });
+  let image;
+  try {
+    image = await sharp(req.file.buffer, { limitInputPixels: 36000000 })
+      .rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 80 }).toBuffer();
+  } catch {
+    return res.status(400).json({ error: 'No se pudo leer la imagen. Usa una foto JPG, PNG o WebP válida de hasta 36 megapíxeles.' });
+  }
+  const filename = `${crypto.randomUUID()}.webp`;
+  if (!databaseAvailable) memoryImages.set(filename, image);
+  else if (dbDriver === 'mysql') await pool.execute('INSERT INTO product_images (filename, content) VALUES (?, ?)', [filename, image]);
+  else await fs.promises.writeFile(path.join(uploadsRoot, filename), image);
+  res.status(201).json({ image: `/uploads/${filename}` });
 }));
 
 app.post('/api/admin/logout', requireAdmin, (req, res) => {
@@ -192,8 +219,8 @@ app.post('/api/admin/logout', requireAdmin, (req, res) => {
 });
 
 app.post('/api/products', requireAdmin, asyncRoute(async (req, res) => {
-  const product = req.body;
-  if (!isValidProduct(product)) return res.status(400).json({ error: 'Datos de producto inválidos.' });
+  if (!isValidProduct(req.body)) return res.status(400).json({ error: 'Datos de producto inválidos.' });
+  const product = normalizeProduct(req.body);
 
   if (!databaseAvailable) {
     if (memoryProducts.some((item) => item.id === product.id)) {
@@ -217,10 +244,10 @@ app.post('/api/products', requireAdmin, asyncRoute(async (req, res) => {
 }));
 
 app.put('/api/products/:id', requireAdmin, asyncRoute(async (req, res) => {
-  const product = req.body;
-  if (!isValidProduct(product) || product.id !== req.params.id) {
+  if (!isValidProduct(req.body) || req.body.id !== req.params.id) {
     return res.status(400).json({ error: 'Datos de producto inválidos.' });
   }
+  const product = normalizeProduct(req.body);
 
   if (!databaseAvailable) {
     const index = memoryProducts.findIndex((item) => item.id === req.params.id);
@@ -261,7 +288,18 @@ app.delete('/api/products/:id', requireAdmin, asyncRoute(async (req, res) => {
   res.status(204).end();
 }));
 
-app.use('/uploads', express.static(uploadsRoot, { dotfiles: 'deny', index: false }));
+app.get('/uploads/:filename', asyncRoute(async (req, res, next) => {
+  if (!/^[a-f0-9-]{36}\.webp$/.test(req.params.filename)) return next();
+  let image;
+  if (!databaseAvailable) image = memoryImages.get(req.params.filename);
+  else if (dbDriver === 'mysql') {
+    const [rows] = await pool.execute('SELECT content FROM product_images WHERE filename = ?', [req.params.filename]);
+    image = rows[0]?.content;
+  }
+  if (!image) return next();
+  res.set('Cache-Control', 'public, max-age=31536000, immutable').type('webp').send(image);
+}));
+app.use('/uploads', express.static(uploadsRoot, { dotfiles: 'deny', index: false, maxAge: '1y', immutable: true }));
 app.use(express.static(staticRoot));
 app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 app.use((error, req, res, next) => {
@@ -276,13 +314,17 @@ app.use((error, req, res, next) => {
 
 async function start() {
   await dbQuery('SELECT 1');
+  if (dbDriver === 'mysql') {
+    await pool.query(fs.readFileSync(path.join(__dirname, '..', 'database', 'schema.mysql.sql'), 'utf8'));
+    await pool.query('CREATE TABLE IF NOT EXISTS product_images (filename VARCHAR(100) PRIMARY KEY, content MEDIUMBLOB NOT NULL, created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+  }
   if (dbDriver === 'postgres') await dbQuery('ALTER TABLE products ALTER COLUMN price DROP NOT NULL');
   await seedDatabase();
   app.listen(port, '0.0.0.0', () => console.log(`RL SPORT disponible en el puerto ${port}.`));
 }
 
 start().catch((error) => {
-  const allowMemoryMode = process.env.NODE_ENV !== 'production' && process.env.ALLOW_MEMORY_MODE !== '0';
+  const allowMemoryMode = process.env.NODE_ENV !== 'production' && process.env.ALLOW_MEMORY_MODE === '1';
   if (!allowMemoryMode) {
     console.error(`No se pudo iniciar la API o conectar con ${dbDriver === 'mysql' ? 'MySQL' : 'PostgreSQL'}:`, error);
     process.exit(1);
