@@ -1018,7 +1018,7 @@ function initDrawersAndModals() {
   $('#wishlistCloseBtn').addEventListener('click', closeWishlistDrawer);
   $('#wishlistBackdrop').addEventListener('click', closeWishlistDrawer);
 
-  $('#accountBtn').addEventListener('click', openAccountModal);
+  $('#accountBtn')?.addEventListener('click', openAccountModal);
   $('#footerAccountBtn').addEventListener('click', openAccountModal);
   $('#accountModalClose').addEventListener('click', closeAccountModal);
   $('#accountModalBackdrop').addEventListener('click', (e) => {
