@@ -925,16 +925,16 @@ function openProductModal(productId) {
     </div>
   `;
 
-  $('[data-product-photo]').forEach((button) => {
+  $$('[data-product-photo]').forEach((button) => {
     button.addEventListener('click', () => {
       const index = Number(button.dataset.productPhoto);
       $('#productMainPhoto').src = photos[index];
       $('#productMainPhoto').alt = prod.name + ' · Foto ' + (index + 1);
-      $('[data-product-photo]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+      $$('[data-product-photo]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
     });
   });
 
-  $('[data-modal-size]').forEach((btn) => {
+  $$('[data-modal-size]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.selectedSize = btn.dataset.modalSize;
       $$('[data-modal-size]').forEach((b) => b.classList.toggle('selected', b.dataset.modalSize === state.selectedSize));
