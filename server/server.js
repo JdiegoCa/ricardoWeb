@@ -61,6 +61,14 @@ const imageUpload = multer({
   fileFilter: (req, file, callback) => callback(null, imageTypes.has(file.mimetype))
 });
 
+app.use((req, res, next) => {
+  // Hostinger terminates TLS at its reverse proxy and forwards the original protocol.
+  const forwardedProtocol = (req.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
+  if (forwardedProtocol === 'http') {
+    return res.redirect(308, `https://${req.get('host')}${req.originalUrl}`);
+  }
+  next();
+});
 app.use(express.json({ limit: '1mb' }));
 app.disable('x-powered-by');
 app.use('/api', (req, res, next) => {
@@ -85,6 +93,8 @@ let memoryProducts = bundledCatalog.products.map((product) => ({ ...product }));
 const memoryImages = new Map();
 
 function normalizeProduct(product) {
+  const images = [...new Set((Array.isArray(product.images) ? product.images : [product.image]).filter((image) => typeof image === 'string' && image.trim()))].slice(0, 3);
+  if (!images.length) images.push('assets/men-tee-stealth.jpg');
   return {
     ...product,
     name: product.name.trim(),
@@ -95,7 +105,8 @@ function normalizeProduct(product) {
     features: Array.isArray(product.features) ? product.features.filter((feature) => typeof feature === 'string') : [],
     rating: Number.isFinite(product.rating) ? product.rating : 0,
     reviews: Number.isFinite(product.reviews) ? product.reviews : 0,
-    image: typeof product.image === 'string' ? product.image : 'assets/men-tee-stealth.jpg'
+    images,
+    image: images[0]
   };
 }
 
@@ -116,6 +127,7 @@ function isValidProduct(product) {
     typeof product.id === 'string' && product.id.length > 0 && product.id.length <= 100 &&
     typeof product.name === 'string' && product.name.trim().length > 0 && product.name.length <= 100 &&
     categoryIds.has(product.category) &&
+    (product.images === undefined || (Array.isArray(product.images) && product.images.length <= 3 && product.images.every((image) => typeof image === 'string' && image.length > 0 && image.length <= 2048))) &&
     (product.price === null || (Number.isFinite(product.price) && product.price >= 0 && product.price <= 99999999.99));
 }
 

@@ -18,6 +18,10 @@ test('acceso separado del administrador y tienda sin registro de clientes', asyn
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
     assert.ok(ready);
+    const redirect = await fetch(`${base}/gestion-rl?review=1`, { headers: { 'X-Forwarded-Proto': 'http' }, redirect: 'manual' });
+    assert.equal(redirect.status, 308);
+    assert.equal(redirect.headers.get('location'), 'https://127.0.0.1:33319/gestion-rl?review=1');
+    assert.equal((await fetch(`${base}/gestion-rl`, { headers: { 'X-Forwarded-Proto': 'https' } })).status, 200);
     const store = await (await fetch(base)).text();
     assert.doesNotMatch(store, /admin\.html|gestion-rl|Panel administrativo|Acceso de administrador|id="authForm"|Crear cuenta|id="accountBtn"/i);
     for (const route of ['/gestion-rl', '/gestion-rl/']) {
