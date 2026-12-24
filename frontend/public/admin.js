@@ -5,18 +5,49 @@ const productSearch = document.querySelector('#productSearch');
 const categoryFilter = document.querySelector('#categoryFilter');
 const categorySelect = document.querySelector('#productCategory');
 const formMessage = document.querySelector('#formMessage');
-const productImageFile = document.querySelector('#productImageFile');
-const productImagePreview = document.querySelector('#productImagePreview');
+const productPhotos = document.querySelector('#productPhotos');
+let photoSlots = ['', '', ''];
+let photoFiles = [null, null, null];
 const defaultImage = 'assets/men-tee-stealth.jpg';
 
 let inventory = [];
 let savingProduct = false;
-let previewObjectUrl = '';
-
+let previewObjectUrls = [];
 function clearPreviewUrl() {
-  if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
-  previewObjectUrl = '';
+  previewObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+  previewObjectUrls = [];
 }
+function renderPhotoEditor() {
+  clearPreviewUrl();
+  productPhotos.innerHTML = photoSlots.map((url, index) => {
+    const preview = photoFiles[index] ? URL.createObjectURL(photoFiles[index]) : url;
+    if (photoFiles[index]) previewObjectUrls.push(preview);
+    return '<div class="photo-slot"><label>Foto ' + (index + 1) + (index === 0 ? ' · Portada' : '') +
+      '<input type="file" data-photo="' + index + '" accept="image/jpeg,image/png,image/webp" /></label>' +
+      (preview ? '<img class="image-preview" src="' + escapeHtml(preview) + '" alt="Foto ' + (index + 1) + '" /><button type="button" data-remove-photo="' + index + '">Quitar foto</button>' : '') + '</div>';
+  }).join('');
+}
+productPhotos.addEventListener('change', (event) => {
+  const input = event.target.closest('[data-photo]');
+  if (!input || savingProduct) return;
+  const file = input.files[0];
+  if (!file) return;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    input.value = '';
+    setFormMessage('Usa una foto JPG, PNG o WebP de hasta 5 MB.', true);
+    return;
+  }
+  photoFiles[Number(input.dataset.photo)] = file;
+  renderPhotoEditor();
+});
+productPhotos.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-remove-photo]');
+  if (!button || savingProduct) return;
+  const index = Number(button.dataset.removePhoto);
+  photoFiles[index] = null;
+  photoSlots[index] = '';
+  renderPhotoEditor();
+});
 
 function adminHeaders(includeJson = false) {
   const headers = { Authorization: `Bearer ${sessionStorage.getItem(ADMIN_TOKEN_KEY) || ''}` };
@@ -163,9 +194,9 @@ function resetForm() {
   clearPreviewUrl();
   productForm.reset();
   document.querySelector('#productId').value = '';
-  document.querySelector('#productImage').value = '';
-  productImagePreview.removeAttribute('src');
-  productImagePreview.classList.add('hidden');
+  photoSlots = ['', '', ''];
+  photoFiles = [null, null, null];
+  renderPhotoEditor();
   document.querySelector('#productStatus').value = 'destacado';
   document.querySelector('#editorHeading').textContent = 'Agregar producto';
   document.querySelector('#formEyebrow').textContent = 'NUEVO REGISTRO';
@@ -178,7 +209,7 @@ function editProduct(product) {
   if (savingProduct) return;
   document.querySelector('#productEditor').scrollTop = 0;
   clearPreviewUrl();
-  productImageFile.value = '';
+  photoFiles = [null, null, null];
   document.querySelector('#productId').value = product.id;
   document.querySelector('#productName').value = product.name || '';
   document.querySelector('#productSubtitle').value = product.subtitle || '';
@@ -186,9 +217,9 @@ function editProduct(product) {
   document.querySelector('#productStatus').value = product.status || 'nuevo';
   document.querySelector('#productPrice').value = product.price ?? '';
   document.querySelector('#productOriginalPrice').value = product.originalPrice ?? '';
-  document.querySelector('#productImage').value = product.image || '';
-  productImagePreview.src = product.image || defaultImage;
-  productImagePreview.classList.remove('hidden');
+  const images = Array.isArray(product.images) && product.images.length ? product.images : [product.image || defaultImage];
+  photoSlots = [images[0] || '', images[1] || '', images[2] || ''];
+  renderPhotoEditor();
   document.querySelector('#productSizes').value = (product.sizes || []).join(', ');
   document.querySelector('#productDescription').value = product.description || '';
   document.querySelector('#productFeatures').value = (product.features || []).join('\n');
@@ -220,7 +251,7 @@ productForm.addEventListener('submit', async (event) => {
     status: document.querySelector('#productStatus').value,
     price,
     originalPrice: originalValue ? Number(originalValue) : null,
-    image: document.querySelector('#productImage').value.trim() || defaultImage,
+    image: photoSlots.find(Boolean) || defaultImage,
     imagePending: false,
     sizes: sizes.length ? sizes : ['Única'],
     outOfStockSizes: (existing?.outOfStockSizes || []).filter((size) => sizes.includes(size)),
@@ -240,23 +271,22 @@ productForm.addEventListener('submit', async (event) => {
   setFormMessage('Guardando producto…');
   let saved = false;
   try {
-    const imageFile = productImageFile.files[0];
-    if (imageFile) {
-      if (imageFile.size > 5 * 1024 * 1024) throw new Error('La imagen supera el límite de 5 MB.');
-      setFormMessage('Optimizando y guardando la foto…');
+    for (let index = 0; index < photoFiles.length; index++) {
+      const file = photoFiles[index];
+      if (!file) continue;
+      setFormMessage('Optimizando y guardando foto ' + (index + 1) + ' de 3…');
       const uploadData = new FormData();
-      uploadData.append('image', imageFile);
+      uploadData.append('image', file);
       const uploadResponse = await fetch('/api/admin/uploads', {
-        method: 'POST',
-        headers: adminHeaders(),
-        body: uploadData
+        method: 'POST', headers: adminHeaders(), body: uploadData
       });
-      const uploadResult = await readApiResponse(uploadResponse);
-      updated.image = uploadResult.image;
-      document.querySelector('#productImage').value = uploadResult.image;
-      productImageFile.value = '';
-      updated.imagePending = false;
+      const result = await readApiResponse(uploadResponse);
+      photoSlots[index] = result.image;
+      photoFiles[index] = null;
     }
+    updated.images = photoSlots.filter(Boolean);
+    if (!updated.images.length) updated.images = [defaultImage];
+    updated.image = updated.images[0];
 
     const response = await fetch(existing ? `/api/products/${encodeURIComponent(id)}` : '/api/products', {
       method: existing ? 'PUT' : 'POST',
@@ -309,19 +339,6 @@ productList.addEventListener('click', async (event) => {
 
 productSearch.addEventListener('input', renderProducts);
 categoryFilter.addEventListener('change', renderProducts);
-productImageFile.addEventListener('change', () => {
-  clearPreviewUrl();
-  const imageFile = productImageFile.files[0];
-  if (!imageFile) return;
-  if (imageFile.size > 5 * 1024 * 1024) {
-    productImageFile.value = '';
-    setFormMessage('La imagen supera el límite de 5 MB.', true);
-    return;
-  }
-  previewObjectUrl = URL.createObjectURL(imageFile);
-  productImagePreview.src = previewObjectUrl;
-  productImagePreview.classList.remove('hidden');
-});
 document.querySelector('#cancelEditButton').addEventListener('click', resetForm);
 document.querySelector('#mobileAddButton').addEventListener('click', () => {
   resetForm();
@@ -330,3 +347,5 @@ document.querySelector('#mobileAddButton').addEventListener('click', () => {
 });
 
 populateCategoryOptions();
+
+renderPhotoEditor();

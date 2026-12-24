@@ -136,3 +136,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--gold); }
   .row-actions { gap: 4px; }
   .icon-button { width: 29px; height: 30px; }
 }
+
+.photo-editor { display: grid; gap: 14px; }
+.photo-slot { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); }
+.photo-slot label { display: grid; gap: 6px; }
+.photo-slot button { justify-self: start; }

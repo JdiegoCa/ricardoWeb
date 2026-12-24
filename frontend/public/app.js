@@ -870,10 +870,12 @@ function openProductModal(productId) {
   const isWished = state.wishlist.includes(prod.id);
   const isSoldOut = prod.status === 'agotado';
   const isConsult = prod.price === null;
+  const photos = Array.isArray(prod.images) && prod.images.length ? prod.images.slice(0, 3) : [prod.image];
 
   $('#productModalContent').innerHTML = `
     <div class="modal-img-wrap">
-      <img src="${escapeHtml(prod.image)}" alt="${escapeHtml(prod.name)}" />
+      <img id="productMainPhoto" src="${escapeHtml(photos[0])}" alt="${escapeHtml(prod.name)} · Foto 1" />
+      ${photos.length > 1 ? '<div class="product-photo-thumbs" aria-label="Fotos del producto">' + photos.map((photo, index) => '<button type="button" data-product-photo="' + index + '" aria-label="Ver foto ' + (index + 1) + '" aria-pressed="' + (index === 0) + '"><img src="' + escapeHtml(photo) + '" alt="Foto ' + (index + 1) + '" loading="lazy" /></button>').join('') + '</div>' : ''}
       ${prod.promo ? `<span class="status-badge ${escapeHtml(prod.status)}">${escapeHtml(prod.promo)}</span>` : ''}
     </div>
     <div class="modal-details">
@@ -923,7 +925,16 @@ function openProductModal(productId) {
     </div>
   `;
 
-  $$('[data-modal-size]').forEach((btn) => {
+  $('[data-product-photo]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.productPhoto);
+      $('#productMainPhoto').src = photos[index];
+      $('#productMainPhoto').alt = prod.name + ' · Foto ' + (index + 1);
+      $('[data-product-photo]').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    });
+  });
+
+  $('[data-modal-size]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.selectedSize = btn.dataset.modalSize;
       $$('[data-modal-size]').forEach((b) => b.classList.toggle('selected', b.dataset.modalSize === state.selectedSize));

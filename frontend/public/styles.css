@@ -2661,3 +2661,8 @@ a {
     max-width: 90vw;
   }
 }
+
+.product-photo-thumbs { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; justify-content: center; gap: 8px; }
+.product-photo-thumbs button { width: 64px; height: 72px; padding: 2px; background: white; border: 2px solid transparent; cursor: pointer; }
+.product-photo-thumbs button[aria-pressed="true"] { border-color: #f3dc29; }
+.product-photo-thumbs button img { width: 100%; height: 100%; object-fit: cover; }
