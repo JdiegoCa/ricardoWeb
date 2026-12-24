@@ -116,7 +116,7 @@ function isValidProduct(product) {
     typeof product.id === 'string' && product.id.length > 0 && product.id.length <= 100 &&
     typeof product.name === 'string' && product.name.trim().length > 0 && product.name.length <= 100 &&
     categoryIds.has(product.category) &&
-    Number.isFinite(product.price) && product.price >= 0;
+    (product.price === null || (Number.isFinite(product.price) && product.price >= 0 && product.price <= 99999999.99));
 }
 
 async function seedDatabase() {

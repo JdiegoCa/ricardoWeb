@@ -72,6 +72,9 @@ test('tienda, administrador, imágenes optimizadas y persistencia después de re
     const saved = await create.json();
     assert.equal(saved.rating, 0);
     assert.deepEqual(saved.sizes, []);
+    const consult = await fetch(`${base}/api/products/${productId}`, { method: 'PUT', headers, body: JSON.stringify({ ...saved, price: null }) });
+    assert.equal(consult.status, 200);
+    assert.equal((await consult.json()).price, null);
     const edit = await fetch(`${base}/api/products/${productId}`, { method: 'PUT', headers, body: JSON.stringify({ ...saved, price: 45 }) });
     assert.equal(edit.status, 200);
     assert.equal((await edit.json()).price, 45);
