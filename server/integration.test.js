@@ -43,7 +43,7 @@ test('tienda, administrador, imágenes optimizadas y persistencia después de re
   try {
     child = await start();
     assert.equal((await fetch(base)).status, 200);
-    assert.equal((await fetch(`${base}/admin.html`)).status, 200);
+    assert.equal((await fetch(`${base}/gestion-rl`)).status, 200);
     assert.equal((await (await fetch(`${base}/api/health`)).json()).database, 'connected');
     const catalog = await (await fetch(`${base}/api/products`)).json();
     assert.ok(catalog.length >= 79);

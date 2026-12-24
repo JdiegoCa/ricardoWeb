@@ -300,6 +300,12 @@ app.get('/uploads/:filename', asyncRoute(async (req, res, next) => {
   res.set('Cache-Control', 'public, max-age=31536000, immutable').type('webp').send(image);
 }));
 app.use('/uploads', express.static(uploadsRoot, { dotfiles: 'deny', index: false, maxAge: '1y', immutable: true }));
+app.get('/gestion-rl', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  res.sendFile(path.join(__dirname, 'admin.html'));
+});
+app.all('/admin.html', (req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 app.use(express.static(staticRoot));
 app.use((req, res) => res.status(404).json({ error: 'Ruta no encontrada.' }));
 app.use((error, req, res, next) => {
