@@ -337,7 +337,7 @@ function createProductCardHTML(p) {
   }
 
   const quickActionHTML = isSoldOut
-    ? `<button type="button" class="sold-out-bar" data-notify="${escapeHtml(p.id)}">Avisarme cuando vuelva</button>`
+    ? `<button type="button" class="sold-out-bar" data-notify="${escapeHtml(p.id)}">Consultar disponibilidad</button>`
     : isConsult
       ? `<button type="button" class="sold-out-bar" data-open-product="${escapeHtml(p.id)}">Ver detalles / Consultar</button>`
       : `
@@ -346,7 +346,7 @@ function createProductCardHTML(p) {
           <div class="quick-size-grid">
             ${p.sizes.map((size) => {
               const disabled = p.outOfStockSizes.includes(size);
-              return `<button type="button" class="quick-size-btn" data-quick-add="${escapeHtml(p.id)}" data-size="${size}" ${disabled ? 'disabled' : ''}>${size}</button>`;
+              return `<button type="button" class="quick-size-btn" data-quick-add="${escapeHtml(p.id)}" data-size="${escapeHtml(size)}" ${disabled ? 'disabled' : ''}>${escapeHtml(size)}</button>`;
             }).join('')}
           </div>
         </div>
@@ -409,7 +409,7 @@ function bindCardEvents(container) {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const prod = PRODUCTS.find((p) => p.id === btn.dataset.notify);
-      showToast(`Te avisaremos cuando vuelva <strong>${escapeHtml(prod.name)}</strong>`);
+      contactStore(`Hola, quisiera consultar cuándo estará disponible ${prod.name}.`);
     });
   });
 }
@@ -746,7 +746,7 @@ function addToCart(productId, size, openDrawer = false) {
 
   saveState();
   renderCartDrawer();
-  showToast(`Añadido: <strong>${escapeHtml(prod.name)}</strong> (Talla ${size})`);
+  showToast(`Añadido: <strong>${escapeHtml(prod.name)}</strong> (Talla ${escapeHtml(size)})`);
   if (openDrawer) openCartDrawer();
 }
 
@@ -825,15 +825,15 @@ function renderCartDrawer() {
         <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" />
         <div class="drawer-item-info">
           <h4 class="drawer-item-title">${escapeHtml(p.name)}</h4>
-          <span class="drawer-item-meta">${getCategoryLabel(p.category)} · Talla <strong>${item.size}</strong></span>
+          <span class="drawer-item-meta">${getCategoryLabel(p.category)} · Talla <strong>${escapeHtml(item.size)}</strong></span>
           <span class="drawer-item-price">${formatMoney(lineTotal)}</span>
           <div class="drawer-item-actions">
             <div class="qty-control">
-              <button type="button" class="qty-btn" data-qty-dec="${escapeHtml(p.id)}" data-size="${item.size}" aria-label="Disminuir">−</button>
+              <button type="button" class="qty-btn" data-qty-dec="${escapeHtml(p.id)}" data-size="${escapeHtml(item.size)}" aria-label="Disminuir">−</button>
               <span class="qty-val">${item.qty}</span>
-              <button type="button" class="qty-btn" data-qty-inc="${escapeHtml(p.id)}" data-size="${item.size}" aria-label="Aumentar">+</button>
+              <button type="button" class="qty-btn" data-qty-inc="${escapeHtml(p.id)}" data-size="${escapeHtml(item.size)}" aria-label="Aumentar">+</button>
             </div>
-            <button type="button" class="remove-btn" data-cart-remove="${escapeHtml(p.id)}" data-size="${item.size}">Eliminar</button>
+            <button type="button" class="remove-btn" data-cart-remove="${escapeHtml(p.id)}" data-size="${escapeHtml(item.size)}">Eliminar</button>
           </div>
         </div>
       </div>
@@ -901,14 +901,14 @@ function openProductModal(productId) {
           ${prod.sizes.map((size) => {
             const disabled = prod.outOfStockSizes.includes(size);
             const selected = state.selectedSize === size;
-            return `<button type="button" class="modal-size-btn ${selected ? 'selected' : ''}" data-modal-size="${size}" ${disabled ? 'disabled' : ''}>${size}</button>`;
+            return `<button type="button" class="modal-size-btn ${selected ? 'selected' : ''}" data-modal-size="${escapeHtml(size)}" ${disabled ? 'disabled' : ''}>${escapeHtml(size)}</button>`;
           }).join('')}
         </div>
       </div>
 
       <div class="modal-actions">
         <button type="button" class="btn ${isSoldOut ? 'btn-dark' : 'btn-yellow'} btn-full" id="modalAddCartBtn">
-          ${isSoldOut ? 'AVISARME CUANDO VUELVA' : isConsult ? 'CONSULTAR PRECIO' : 'AÑADIR A LA BOLSA'}
+          ${isSoldOut ? 'CONSULTAR DISPONIBILIDAD' : isConsult ? 'CONSULTAR PRECIO' : 'AÑADIR A LA BOLSA'}
         </button>
         <button type="button" class="modal-wish-btn ${isWished ? 'active' : ''}" id="modalWishBtn" aria-label="Favoritos">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -918,7 +918,7 @@ function openProductModal(productId) {
       </div>
 
       <ul class="modal-features">
-        ${prod.features.map((f) => `<li>${f}</li>`).join('')}
+        ${prod.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}
       </ul>
     </div>
   `;
@@ -933,13 +933,11 @@ function openProductModal(productId) {
 
   $('#modalAddCartBtn').addEventListener('click', () => {
     if (isSoldOut) {
-      showToast(`Te avisaremos cuando regrese <strong>${escapeHtml(prod.name)}</strong>`);
-      closeProductModal();
+      contactStore(`Hola, quisiera consultar cuándo estará disponible ${prod.name}.`);
       return;
     }
     if (isConsult) {
-      showToast(`Consulta el precio de <strong>${escapeHtml(prod.name)}</strong> cuando agreguemos la foto detallada.`);
-      closeProductModal();
+      contactStore(`Hola, quisiera consultar el precio y las tallas disponibles de ${prod.name}.`);
       return;
     }
     if (!state.selectedSize) {
@@ -971,6 +969,14 @@ function openAccountModal() {
 function closeAccountModal() {
   $('#accountModalBackdrop').classList.add('hidden');
   document.body.classList.remove('lock-scroll');
+}
+
+function contactStore(message) {
+  if (!/^\d{8,15}$/.test(state.whatsappPhone)) {
+    showToast('No se pudo cargar el contacto del vendedor. Recarga la página para intentarlo de nuevo.');
+    return;
+  }
+  window.location.assign(`https://wa.me/${state.whatsappPhone}?text=${encodeURIComponent(message)}`);
 }
 
 function closeAllOverlays() {
@@ -1067,7 +1073,7 @@ function initDrawersAndModals() {
     const discount = state.promoApplied ? subtotal * 0.1 : 0;
     const total = subtotal - discount;
     const lines = items.map(({ product, size, quantity, lineTotal }) =>
-      `• ${product.name} | Talla ${size} | Cant. ${quantity} | ${formatMoney(lineTotal)}`
+      `• ${product.name} | Talla ${escapeHtml(size)} | Cant. ${quantity} | ${formatMoney(lineTotal)}`
     );
     const message = [
       'Hola, quiero consultar y coordinar esta compra con RL SPORT FITNESS:',
@@ -1084,30 +1090,14 @@ function initDrawersAndModals() {
     window.location.assign(`https://wa.me/${state.whatsappPhone}?text=${encodeURIComponent(message)}`);
   });
 
-  $$('.account-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const mode = tab.dataset.authTab;
-      $$('.account-tab').forEach((t) => t.classList.toggle('active', t.dataset.authTab === mode));
-      $('#authNameGroup').classList.toggle('hidden', mode === 'login');
-      $('#authSubmitBtn').textContent = mode === 'login' ? 'ENTRAR' : 'CREAR CUENTA';
-    });
+  $('#accountContactBtn').addEventListener('click', () => contactStore('Hola, quisiera ayuda para comprar en RL SPORT FITNESS.'));
+  $$('[data-store-contact]').forEach((button) => {
+    button.addEventListener('click', () => contactStore(button.dataset.storeContact));
   });
-
-  $('#authForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const email = $('#authEmail').value.trim();
-    closeAccountModal();
-    showToast(`Bienvenido a <strong>RL SPORT FITNESS</strong>, ${email}`);
-  });
-
-  $('#newsletterForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const email = $('#newsletterEmail').value.trim();
-    const msg = $('#newsletterMsg');
-    msg.textContent = `¡Listo! Enviamos tu cupón RL10 a ${email}.`;
-    msg.classList.remove('hidden');
-    e.target.reset();
-    showToast('¡Suscrito a <strong>RL SPORT FITNESS</strong>! Usa <strong>RL10</strong>');
+  $('#showPromoBtn').addEventListener('click', () => {
+    state.promoApplied = true;
+    openCartDrawer();
+    showToast('Cupón RL10 aplicado: 10% de descuento en el total estimado.');
   });
 
   document.addEventListener('keydown', (e) => {

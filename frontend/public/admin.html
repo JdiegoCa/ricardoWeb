@@ -101,8 +101,8 @@
               <option value="agotado">Agotado</option>
             </select>
           </label>
-          <label class="field">Precio (S/) <span class="required">*</span>
-            <input id="productPrice" name="price" type="number" min="0" step="0.01" placeholder="85.00" required />
+          <label class="field">Precio (S/)
+            <input id="productPrice" name="price" type="number" min="0" max="99999999.99" step="0.01" placeholder="Vacío: consultar" />
           </label>
           <label class="field">Precio anterior (S/)
             <input id="productOriginalPrice" name="originalPrice" type="number" min="0" step="0.01" placeholder="95.00" />
@@ -114,7 +114,7 @@
           <input id="productImage" name="image" type="hidden" />
           <img class="image-preview hidden field-wide" id="productImagePreview" alt="Vista previa de la foto" />
           <label class="field field-wide">Tallas disponibles
-            <input id="productSizes" name="sizes" type="text" placeholder="S, M, L, XL" />
+            <input id="productSizes" name="sizes" type="text" placeholder="S, M, L, XL (vacío: Única)" />
           </label>
           <label class="field field-wide">Descripción del producto
             <textarea id="productDescription" name="description" rows="3" placeholder="Detalles de tela, corte y diseño"></textarea>

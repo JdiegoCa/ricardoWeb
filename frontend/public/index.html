@@ -112,7 +112,7 @@
           <span class="badge hidden" id="wishlistBadge">0</span>
         </button>
 
-        <button class="icon-btn" id="accountBtn" type="button" aria-label="Mi cuenta" title="Mi cuenta">
+        <button class="icon-btn" id="accountBtn" type="button" aria-label="Cómo comprar" title="Cómo comprar">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"
             stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -547,23 +547,19 @@
             <span class="brand-sub-gold">FITNESS</span>
           </span>
         </a>
-        <p>Únete a la comunidad <strong>RL SPORT FITNESS</strong> y obtén un <strong>10% OFF</strong> en tu primera
+        <p>Compra en <strong>RL SPORT FITNESS</strong> y obtén un <strong>10% OFF</strong> en tu primera
           compra con el código <span class="code-pill">RL10</span>.</p>
-        <form class="newsletter-form" id="newsletterForm">
-          <input type="email" id="newsletterEmail" placeholder="Tu correo electrónico" required />
-          <button class="btn btn-yellow" type="submit">Suscribirme</button>
-        </form>
-        <p class="newsletter-msg hidden" id="newsletterMsg"></p>
+        <button class="btn btn-yellow" id="showPromoBtn" type="button">Usar cupón RL10</button>
       </div>
 
       <div class="footer-cols">
         <div class="footer-col">
           <h4>AYUDA</h4>
           <ul>
-            <li><button type="button" data-toast="Centro de ayuda abierto (demo)">Preguntas frecuentes</button></li>
-            <li><button type="button" data-toast="Envíos express 24–72 h laborables">Envíos y entregas</button></li>
-            <li><button type="button" data-toast="Tienes 30 días para cambios gratis">Devoluciones</button></li>
-            <li><button type="button" data-toast="Usa el botón de talla en cada prenda">Guía de tallas</button></li>
+            <li><button type="button" data-store-contact="Hola, tengo una consulta sobre cómo comprar en RL SPORT FITNESS.">Preguntas frecuentes</button></li>
+            <li><button type="button" data-store-contact="Hola, quisiera consultar el costo y plazo de envío a mi ciudad.">Envíos y entregas</button></li>
+            <li><button type="button" data-store-contact="Hola, quisiera conocer las condiciones para cambios y devoluciones.">Devoluciones</button></li>
+            <li><button type="button" data-store-contact="Hola, necesito ayuda para elegir mi talla. ¿Me pueden asesorar?">Guía de tallas</button></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -579,10 +575,7 @@
           <h4>RL SPORT FITNESS</h4>
           <ul>
             <li><button type="button" data-toast="RL SPORT FITNESS — Diseñado para atletas">Sobre nosotros</button></li>
-            <li><button type="button" data-toast="Programa de atletas abierto próximamente">Atletas RL</button></li>
-            <li><button type="button" data-toast="Compromiso sostenible con poliéster reciclado">Sostenibilidad</button>
-            </li>
-            <li><button type="button" id="footerAccountBtn">Mi cuenta</button></li>
+            <li><button type="button" id="footerAccountBtn">Cómo comprar</button></li>
             <li><a href="admin.html">Panel administrativo</a></li>
           </ul>
         </div>
@@ -695,30 +688,9 @@
           <h3 id="accountModalTitle">RL SPORT FITNESS</h3>
         </div>
         <a class="admin-access-link" href="admin.html">Acceso de administrador <span aria-hidden="true">↗</span></a>
-        <div class="account-tabs">
-          <button class="account-tab active" data-auth-tab="login" type="button">Iniciar sesión</button>
-          <button class="account-tab" data-auth-tab="register" type="button">Crear cuenta</button>
-        </div>
-        <form id="authForm" class="auth-form">
-          <div class="form-group hidden" id="authNameGroup">
-            <label for="authName">Nombre completo</label>
-            <input type="text" id="authName" placeholder="Ej: Carlos Mendoza" />
-          </div>
-          <div class="form-group">
-            <label for="authEmail">Correo electrónico</label>
-            <input type="email" id="authEmail" placeholder="tu@correo.com" required />
-          </div>
-          <div class="form-group">
-            <label for="authPassword">Contraseña</label>
-            <input type="password" id="authPassword" placeholder="••••••••" required />
-          </div>
-          <button class="btn btn-yellow btn-full" type="submit" id="authSubmitBtn">ENTRAR</button>
-        </form>
-        <div class="account-perks">
-          <span>✓ Seguimiento de pedidos</span>
-          <span>✓ Favoritos sincronizados</span>
-          <span>✓ Acceso anticipado a drops</span>
-        </div>
+        <p>Compra sin crear una cuenta. Elige tus productos y tallas, agrégalos a la bolsa y coordina disponibilidad, pago y envío por WhatsApp.</p>
+        <button class="btn btn-yellow btn-full" id="accountContactBtn" type="button">Consultar por WhatsApp</button>
+        <p>Los favoritos y la bolsa se guardan solo en este navegador.</p>
       </div>
     </div>
   </div>

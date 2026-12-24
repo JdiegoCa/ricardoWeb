@@ -105,7 +105,7 @@ function escapeHtml(value = '') {
 }
 
 function formatPrice(value) {
-  return `S/ ${Number(value).toFixed(2)}`;
+  return value === null ? 'Consultar' : `S/ ${Number(value).toFixed(2)}`;
 }
 
 async function loadInventory() {
@@ -159,6 +159,7 @@ function setFormMessage(message, isError = false) {
 }
 
 function resetForm() {
+  document.querySelector('#productEditor').scrollTop = 0;
   clearPreviewUrl();
   productForm.reset();
   document.querySelector('#productId').value = '';
@@ -175,6 +176,7 @@ function resetForm() {
 
 function editProduct(product) {
   if (savingProduct) return;
+  document.querySelector('#productEditor').scrollTop = 0;
   clearPreviewUrl();
   productImageFile.value = '';
   document.querySelector('#productId').value = product.id;
@@ -206,7 +208,8 @@ productForm.addEventListener('submit', async (event) => {
   const id = document.querySelector('#productId').value;
   const existing = inventory.find((product) => product.id === id);
   const sizes = document.querySelector('#productSizes').value.split(',').map((size) => size.trim()).filter(Boolean);
-  const price = Number(document.querySelector('#productPrice').value);
+  const priceValue = document.querySelector('#productPrice').value.trim();
+  const price = priceValue === '' ? null : Number(priceValue);
   const originalValue = document.querySelector('#productOriginalPrice').value;
   const updated = {
     ...(existing || {}),
@@ -219,7 +222,7 @@ productForm.addEventListener('submit', async (event) => {
     originalPrice: originalValue ? Number(originalValue) : null,
     image: document.querySelector('#productImage').value.trim() || defaultImage,
     imagePending: false,
-    sizes,
+    sizes: sizes.length ? sizes : ['Única'],
     outOfStockSizes: (existing?.outOfStockSizes || []).filter((size) => sizes.includes(size)),
     description: document.querySelector('#productDescription').value.trim(),
     features: document.querySelector('#productFeatures').value.split('\n').map((feature) => feature.trim()).filter(Boolean),
